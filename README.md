@@ -50,6 +50,20 @@ Original files in [`original/`](original/) are historical and are **not synchron
 
 The acceptance scenarios specify expected future implementation behaviour. They have not been executed against a banking application. Jurisdiction-specific compliance, production availability, deployment configuration and recovery objectives remain decisions for a real implementation.
 
+## Check internal transfer rules
+
+Use Python 3.9 or later. From the project directory, run the following command.
+
+```sh
+python3 -B -m unittest -v test_ledger
+```
+
+The [reference model](ledger_model.py) checks the transfer portion of [scenarios A01–A06 and A08](docs/requirements.md#acceptance-scenarios). It starts with 100 units, a hold of 30 and an overdraft limit of 10. The customer can transfer 80 units. A request for 81 units fails.
+
+The [tests](test_ledger.py) check 25 amount pairs and all six orders of two requests with one retry each. They reconstruct balances from the journal after each step. They also check a failed commit, conflicting keys and repeated declines.
+
+The model assumes authorization, a single currency and serial execution. Each transfer record represents equal debit and credit postings. The model keeps declined requests so a retry returns the first decision. Database isolation, audit delivery and concurrent execution require separate integration tests.
+
 ## Validation
 
 The diagram sources are checked with Mermaid's parser, and documentation/source consistency, local links and requirements/scenario IDs are checked separately. Validation concerns the design artifacts; it is not proof that a banking system has been implemented or tested.
